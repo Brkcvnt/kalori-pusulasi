@@ -45,9 +45,11 @@ Günlükte tekrar kullanacağın besinleri işaretle, **Öğünler ve tarifler**
 
 ## Fotoğraftan öğün ve fast food
 
-**Günlük → Besin ekle** bölümünde **Fotoğraftan ekle** veya **Fast food kataloğu** düğmesini kullan. Fotoğrafın önizlemesi cihazda hazırlanır. Otomatik analiz kullanıldığında, uygulama küçültülmüş fotoğrafı OpenAI'a gönderir ve görünen bileşenler için miktar aralıkları önerir. Kalori hesabı, seçtiğin katalog kaydı ve onayladığın miktar üzerinden yapılır. Görünmeyen yağ ve sosları aramayla ayrıca ekleyebilirsin.
+**Günlük → Besin ekle** bölümünde **Fotoğraftan ekle** veya **Fast food kataloğu** düğmesini kullan. Fotoğrafın önizlemesi cihazda hazırlanır. Otomatik analiz, görünen yemek bileşenleri ve miktarları için tahminler sunar. Kalori hesabı seçtiğin katalog kaydı ve onayladığın miktar üzerinden yapılır. Görünmeyen yağ ve sosları aramayla ayrıca ekleyebilirsin.
 
-Otomatik tanımayı yerel Node sunucusunda açmak için sunucu ortamında `OPENAI_API_KEY` ayarla ve `npm start` ile sunucuyu başlat. Varsayılan model `gpt-4.1-mini`. Gerekirse `OPENAI_MEAL_MODEL` ile görüntü ve yapılandırılmış çıktı destekleyen başka bir model seç. GitHub Pages ve paket içindeki Android ekranında fotoğraf önizlemesi ile elle eşleştirme kullanılabilir. Halka açık otomatik analiz için kimlik doğrulama ve istek sınırı olan bir sunucu kurulumu gerekir.
+Web ve Android uygulamalarında Google Gemini analizi, Supabase `kalori-meal-photo` Edge Function üzerinden kullanılabilir. Sunucu tarafında `GEMINI_API_KEY` ve `MEAL_ANALYSIS_EMAIL` gizli değişkenleri yapılandırılır; işlev kimliği doğrulanmış ve izin verilen kullanıcıyla sınırlıdır. Model `gemini-3.1-flash-lite` olup ücretsiz kota sınırlarına tabidir. Analiz sırasında fotoğraf Google'a gönderilir; ücretsiz kotada Google fotoğrafları ürünlerini geliştirmek için kullanabilir. API anahtarını istemciye veya GitHub deposuna koyma.
+
+Yerel Node sunucusunda alternatif OpenAI analizi için `OPENAI_API_KEY` ayarla ve `npm start` ile sunucuyu başlat. Varsayılan model `gpt-4.1-mini`; `OPENAI_MEAL_MODEL` ile değiştirilebilir. Otomatik analiz kullanılamadığında fotoğraf önizlemesi ve elle eşleştirme kullanılabilir. Fotoğraf analizi kesin gramaj veya kalori ölçümü değildir.
 
 Fast food kataloğu Türkiye kaynaklarından derlenmiştir. Kaynak ve kontrol tarihi ürünün yanında gösterilir. Bileşenleri ayrı ekleyerek patatesi, içeceği ve sosu seçebilir, pizza boyunu, hamurunu ve dilim sayısını belirleyebilirsin. Katalog bütün şubelerin veya kampanyaların tam listesini temsil etmez. Doğrulanmış kalori bulunmayan ürünler listelenir ve kalori toplamına alınmaz.
 
