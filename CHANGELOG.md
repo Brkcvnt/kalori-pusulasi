@@ -1,5 +1,12 @@
 # Değişiklik günlüğü
 
+## 1.10.5
+
+- Geçmiş grafiğinden bir gün seçip kilo kaydedebilir, düzenleyebilir veya silebilirsin.
+- 7 ve 30 günlük görünümler, ilk ve son kilo ölçümü arasındaki değişimi aynı aralığın günlük kalori ortalamasıyla gösterir.
+- Kilo kayıtları çevrimdışı çalışır, JSON yedeğine dahil edilir ve bağlı cihazlar arasında eşitlenir.
+- Android sürüm kodu 19.
+
 ## 1.10.1
 
 - Besin araması, boş ve çok kısa sorgularda katalog indeksi oluşturmuyor. Son kaydedilen ambalajlı ürünler aynı oturumda cihaz kataloğunda görünüyor.

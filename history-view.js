@@ -1,6 +1,7 @@
 import {dateKey,total} from './core.js';
 import {historyDays,meals} from './diary.js?v=7';
 import {dateOffset,periodSummary} from './insights.js?v=7';
+import {validDate} from './planner.js?v=15';
 
 const shortDate=new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'short'});
 const longDate=new Intl.DateTimeFormat('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -26,9 +27,28 @@ export function comparePeriods(end,days,count){
   difference:present.average===null||past.average===null?null:present.average-past.average};
 }
 
-export function setupHistory({getDays,getDiaryDate,openDiary,exportRange,num}){
+export const validWeight=value=>Number.isFinite(value)&&value>=35&&value<=300&&Number.isInteger(value*10);
+export function validateWeights(weights){
+ if(!weights||typeof weights!=='object'||Array.isArray(weights)||
+    Object.entries(weights).some(([date,weight])=>!validDate(date)||!validWeight(weight)))
+  throw Error('Kilo kaydı geçersiz.');
+}
+
+export function weightComparison(days,weights){
+ const series=days.map(day=>({...day,weight:weights[dateKey(day.date)]??null}));
+ const first=series.findIndex(day=>day.weight!==null);
+ const last=series.findLastIndex(day=>day.weight!==null);
+ if(first===last)return {series,change:null};
+ const interval=series.slice(first,last+1);
+ const {average,logged}=periodSummary(interval);
+ return {series,change:Math.round((series[last].weight-series[first].weight)*10)/10,
+  start:dateKey(series[first].date),end:dateKey(series[last].date),average,logged,count:interval.length};
+}
+
+export function setupHistory({getDays,getWeights,setWeight,getDiaryDate,openDiary,exportRange,num}){
  const $=s=>document.querySelector(s);
  const chart=$('#history-chart'),range=$('#history-range'),preview=$('#history-detail');
+ const weightForm=$('#history-weight-form'),weightInput=weightForm.elements.weight,removeWeight=$('#history-weight-remove');
  const earlier=$('#history-previous'),later=$('#history-next'),today=$('#history-today');
  let selected,end,diaryDate,visibleDays=[],buttons=[],lastCount;
  const kcal=n=>n===null?'—':num(n)+' kcal';
@@ -48,6 +68,8 @@ export function setupHistory({getDays,getDiaryDate,openDiary,exportRange,num}){
   if(cell.left<bounds.left)chart.scrollLeft+=cell.left-bounds.left-4;
   else if(cell.right>bounds.right)chart.scrollLeft+=cell.right-bounds.right+4;
   text('#history-day-title',longDate.format(day.date));
+  weightInput.value=day.weight??'';
+  removeWeight.hidden=day.weight===null;
   text('#history-day-energy',day.calories===null?'Kayıt yok':kcal(day.calories));
   text('#history-day-goal',day.target===null?'Hedef kaydedilmemiş':'Günlük hedef · '+kcal(day.target));
   const difference=day.target===null||day.calories===null?null:day.target-day.calories;
@@ -80,6 +102,13 @@ export function setupHistory({getDays,getDiaryDate,openDiary,exportRange,num}){
  today.onclick=()=>{end=dateKey();selected=end;render();};
  range.onchange=()=>render();
  $('#history-open-day').onclick=()=>openDiary(selected);
+ weightForm.onsubmit=event=>{
+  event.preventDefault();
+  if(setWeight(selected,weightInput.valueAsNumber))render();
+ };
+ removeWeight.onclick=()=>{
+  if(confirm('Bu güne ait kilo kaydı silinsin mi?')&&setWeight(selected,null)){render();weightInput.focus();}
+ };
  $('#history-export-period').onclick=()=>exportRange(dateOffset(end,1-Number(range.value)),end);
  chart.addEventListener('keydown',event=>{
   const index=buttons.indexOf(event.target);
@@ -100,9 +129,20 @@ export function setupHistory({getDays,getDiaryDate,openDiary,exportRange,num}){
   const count=Number(range.value);
   const days=getDays();
   const data=comparePeriods(end,days,count);
-  visibleDays=data.current;
+  const weights=getWeights();
+  const comparison=weightComparison(data.current,weights);
+  visibleDays=comparison.series;
+  const {change,start,end:weightEnd,average,logged,count:comparedDays}=comparison;
+  $('#history-weight-results').hidden=change===null;
+  $('#history-weight-hint').hidden=change!==null;
+  if(change!==null){
+   text('#history-weight-interval',intervalLabel(start,weightEnd));
+   text('#history-weight-change',(change>0?'+':'')+num(change)+' kg');
+   text('#history-weight-calories',average===null?'—':kcal(average)+'/gün');
+   text('#history-weight-coverage',logged+' / '+comparedDays+' günde kalori kaydı');
+  }
   const scale=chartScale(visibleDays);
-  earlier.disabled=!Object.keys(days).some(date=>date<data.start);
+  earlier.disabled=![...Object.keys(days),...Object.keys(weights)].some(date=>date<data.start);
   later.disabled=end>=dateKey();
   today.disabled=end===dateKey();
   text('#history-interval',intervalLabel(data.start,end));
@@ -132,8 +172,10 @@ export function setupHistory({getDays,getDiaryDate,openDiary,exportRange,num}){
    track.querySelector('.history-goal').hidden=day.target===null;
    button.querySelector('.history-date').textContent=shortDate.format(day.date);
    button.querySelector('.history-energy').textContent=day.calories===null?'—':num(day.calories);
+   const weight=button.querySelector('.history-weight');
+   weight.textContent=day.weight===null?'':num(day.weight)+' kg';
    button.setAttribute('aria-label',longDate.format(day.date)+' · '+(day.calories===null?'Kayıt yok':kcal(day.calories))
-     +' · '+(day.target===null?'Hedef yok':'Hedef '+kcal(day.target)));
+     +' · '+(day.target===null?'Hedef yok':'Hedef '+kcal(day.target))+(day.weight===null?'':' · '+num(day.weight)+' kg'));
    button.onclick=()=>showDay(index,{focus:true});
    return button;
   });

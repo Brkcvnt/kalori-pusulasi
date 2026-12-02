@@ -252,7 +252,11 @@ details form { margin: 10px 0; }
 .history-bar { inset-inline: 24%; bottom: 0; height: var(--energy-height); min-height: 2px; background: var(--accent); border-radius: 5px 5px 0 0; }
 .history-goal { inset-inline: 12%; bottom: clamp(0px,calc(var(--goal-height) - 1px),calc(100% - 2px)); height: 2px; border-radius: 2px; background: var(--history-goal); }
 .history-date, .history-energy { font-size: .66rem; line-height: 1.2; }
-.history-energy { font-variant-numeric: tabular-nums; }
+.history-energy, .history-weight { font-variant-numeric: tabular-nums; }
+.history-weight { min-height: 1em; color: var(--ink); font-size: .66rem; line-height: 1.2; }
+.history-weight-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+#history-weight-form { margin-top: 12px; }
+#history-weight-form .compact-actions { flex-wrap: wrap; }
 .history-detail { background: var(--subtle); }
 #history-day-energy { display: block; font-size: 1.5rem; color: var(--accent); }
 #history-day-difference { font-size: .85rem; font-weight: 650; }

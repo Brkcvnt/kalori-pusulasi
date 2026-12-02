@@ -4,11 +4,11 @@ import {setupMealCapture} from './meal-capture.js?v=18';
 import {meals,nutrients,validateEntry,validateCollection,scaleEntries,macroTotals} from './diary.js?v=14';
 import {setupBarcodeScanner} from './barcode.js?v=7';
 import {extraNutrients,toBaseAmount,dateOffset,diaryCsv,datedMeal,withAmount} from './insights.js?v=14';
-import {setupSync} from './sync.js?v=18';
+import {setupSync} from './sync.js?v=19';
 import {setupReminder} from './reminder.js?v=7';
 import {setupNavigation} from './navigation.js?v=13';
-import {setupPlanner,validatePlans} from './planner.js?v=15';
-import {setupHistory} from './history-view.js?v=15';
+import {setupPlanner,validatePlans,validDate} from './planner.js?v=15';
+import {setupHistory,validateWeights,validWeight} from './history-view.js?v=19';
 const $=s=>document.querySelector(s), key='kalori-pusulasi-v1';
 let state={version:1,profile:null,days:{}}, timer, unreadableStorage=false;
 let reminderUpdate=()=>{},syncSchedule=()=>{};
@@ -29,6 +29,7 @@ function validate(s){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Array.isArray(v.entries)||v.entries.length>10000||!(v.target===null||(Number.isFinite(v.target)&&v.target>0)))throw Error('Gün kaydı geçersiz.');
   v.entries.forEach(validateEntry);
  }
+ if(s.weights!==undefined)validateWeights(s.weights);
  if(s.collections!==undefined)validateCollection(s.collections);
  if(s.plans!==undefined)validatePlans(s.plans);
  for(const field of ['proteinGoal','carbsGoal','fatGoal']){
@@ -463,6 +464,21 @@ function renderMacros(list,entries,labels){
 }
 const renderHistory=setupHistory({
  getDays:()=>state.days,
+ getWeights:()=>state.weights??{},
+ setWeight(date,weight){
+  if(!validDate(date)||date>dateKey()||(weight!==null&&!validWeight(weight))){
+   toast('Geçerli bir tarih ve 35–300 kg arasında bir kilo gir.');
+   return false;
+  }
+  const before=state.weights;
+  const next={...before};
+  if(weight===null)delete next[date];
+  else next[date]=weight;
+  state.weights=next;
+  if(!save()){state.weights=before;return false;}
+  toast(weight===null?'Kilo kaydı silindi.':'Kilo kaydedildi.');
+  return true;
+ },
  getDiaryDate:()=>$('#day').value,
  openDiary(date){
   $('#day').value=date;
