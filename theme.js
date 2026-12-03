@@ -21,7 +21,7 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = dark ? '#121916' : '#f7f6f2';
+    if (meta) meta.content = dark ? '#151c22' : '#f7f8f9';
     const icon = document.querySelector('#site-icon');
     const href = dark ? 'icon-dark.svg?v=11' : 'icon.svg?v=11';
     if (icon && icon.getAttribute('href') !== href) icon.setAttribute('href', href);

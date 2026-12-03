@@ -2,44 +2,44 @@
   font-family: Inter, "Segoe UI", system-ui, sans-serif;
   --page: #f7f6f2;
   --surface: #fff;
-  --subtle: #f1f1ed;
-  --line: #e0e2dc;
-  --ink: #202a27;
-  --muted: #505d57;
-  --accent: #236458;
+  --subtle: #f0f2f3;
+  --line: #dce2e6;
+  --ink: #25313a;
+  --muted: #53616b;
+  --accent: #286b8f;
   --on-accent: #fff;
-  --accent-soft: #e8f0ec;
-  --hero: #202c80;
-  --hero-end: #374cc0;
+  --accent-soft: #e8f1f6;
+  --hero: #233b57;
+  --hero-end: #356f91;
   --hero-ink: #fff;
-  --hero-muted: #e0e7ff;
-  --ring-fill: #e0e7ff;
-  --ring-track: #6575d1;
+  --hero-muted: #dceaf2;
+  --ring-fill: #dceaf2;
+  --ring-track: #6289a2;
   --danger: #a62747;
   --shadow: 0 12px 32px #25372e0b;
-  --logo-secondary: #b6d3c9;
+  --logo-secondary: #b7d1df;
   color: var(--ink);
   background: var(--page);
 }
 :root[data-theme="dark"] {
-  --page: #121916;
-  --surface: #1b2420;
-  --subtle: #222d28;
-  --line: #3a4840;
-  --ink: #eef3ef;
-  --muted: #bac8bf;
-  --accent: #9bcdbd;
-  --on-accent: #15251e;
-  --accent-soft: #294237;
-  --hero: #192754;
-  --hero-end: #303f9a;
+  --page: #151c22;
+  --surface: #202a32;
+  --subtle: #27333d;
+  --line: #3d4c58;
+  --ink: #edf2f5;
+  --muted: #bdcbd3;
+  --accent: #a8c7d8;
+  --on-accent: #152b38;
+  --accent-soft: #294556;
+  --hero: #1d3449;
+  --hero-end: #315d78;
   --hero-ink: #fff;
-  --hero-muted: #dbe3ff;
-  --ring-fill: #bac8ff;
-  --ring-track: #5c6abd;
+  --hero-muted: #dbe9f0;
+  --ring-fill: #bdd4e2;
+  --ring-track: #4f7086;
   --danger: #ff9bad;
   --shadow: 0 12px 32px #0002;
-  --logo-secondary: #537d6e;
+  --logo-secondary: #53788c;
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -127,8 +127,8 @@ button:disabled { opacity: .56; cursor: not-allowed; }
 .dashboard-head .hint { margin-top: 4px; }
 #dashboard-add { min-height: 44px; white-space: nowrap; }
 .dashboard-metrics { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: clamp(12px,3vw,28px); }
-.overview { --ring-fill: #29776a; --ring-track: #e0ebe6; }
-:root[data-theme="dark"] .overview { --ring-fill: #92c9b7; --ring-track: #394b43; }
+.overview { --ring-fill: #327da2; --ring-track: #e0ebe6; }
+:root[data-theme="dark"] .overview { --ring-fill: #9cc8dc; --ring-track: #394c59; }
 .ring { width: clamp(76px,15vw,126px); aspect-ratio: 1; border-radius: 50%; padding: 5px; background: var(--ring-track); font-variant-numeric: tabular-nums; }
 .ring > div { width: 100%; height: 100%; display: grid; align-content: center; justify-items: center; border-radius: inherit; background: var(--surface); gap: 2px; }
 .ring strong { font-size: clamp(16px,3vw,27px); line-height: 1.1; }

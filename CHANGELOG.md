@@ -1,5 +1,11 @@
 # Değişiklik günlüğü
 
+## 1.10.7
+
+- Özet ekranı sadeleştirildi.
+- Arayüz petrol yeşili ve mor yerine mavi ve kayrak tonlarına geçirildi.
+- Android sürüm kodu 21.
+
 ## 1.10.6
 
 - Özet ekranı sakin bir renk paletiyle yenilendi. Alınan, hedef ve kalan kalori tek kartta.
