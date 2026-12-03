@@ -1,5 +1,10 @@
 # Değişiklik günlüğü
 
+## 1.10.6
+
+- Özet ekranı sakin bir renk paletiyle yenilendi. Alınan, hedef ve kalan kalori tek kartta.
+- Ana ekrandan doğrudan besin eklenebilir ve seçili günün öğünleri görülebilir.
+
 ## 1.10.5
 
 - Geçmiş grafiğinden bir gün seçip kilo kaydedebilir, düzenleyebilir veya silebilirsin.

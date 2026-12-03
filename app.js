@@ -492,12 +492,31 @@ const renderHistory=setupHistory({
  },
  num
 });
+function renderDashboardMeals(record){
+ const today=$('#day').value===dateKey();
+ $('#dashboard-meals-title').textContent=today?'Bugünün öğünleri':'Seçili günün öğünleri';
+ const list=$('#dashboard-meals');
+ const rows=[];
+ for(const meal of meals){
+  const entries=record.entries.filter(entry=>entry.meal===meal);
+  if(!entries.length)continue;
+  const row=document.createElement('li'),name=document.createElement('span'),energy=document.createElement('strong');
+  name.textContent=meal+' · '+entries.length+' kayıt';
+  energy.textContent=num(total(entries))+' kcal';
+  row.append(name,energy); rows.push(row);
+ }
+ list.replaceChildren(...rows);
+ list.hidden=!rows.length;
+ $('#dashboard-empty').hidden=Boolean(rows.length);
+}
 function render(){
  const record=day(),sum=total(record.entries),target=record.target,diff=target===null?null:target-sum;
  $('#consumed').textContent=num(sum);$('#target').textContent=target===null?'—':num(target);$('#difference').textContent=diff===null?'—':num(Math.abs(diff));
- $('#difference-label').textContent=diff!==null&&diff<0?'Hedefin üzerinde':'Hedefe kalan';$('#difference-note').textContent=target===null?'Profilini tamamla':'kcal';
- $('#balance-title').textContent=diff===null?'Önce seni tanıyalım.':diff<0?`Hedefinin ${num(-diff)} kcal üzerindesin.`:diff===0?'Günlük hedefine ulaştın.':`Hedefine ${num(diff)} kcal kaldı.`;
- $('#balance-note').textContent=target===null?'Günlük ihtiyacını görmek için profilini doldur.':`${num(sum)} kcal alındı · ${num(target)} kcal günlük hedef`;
+ $('#difference-label').textContent=diff!==null&&diff<0?'Hedefin üzerinde':'Hedefe kalan';
+ $('#difference-note').hidden=diff===null;
+ $('#dashboard-goal').hidden=target!==null;
+ $('#balance-note').textContent=diff===null?'Hedef belirlemeden de besin kaydedebilirsin.':diff<0?'Günlük hedef aşıldı.':diff===0?'Günlük hedefe ulaştın.':'Seçili günün kalori takibi.';
+ renderDashboardMeals(record);
  $('#ring').style.background=`conic-gradient(var(--ring-fill) ${target?Math.min(sum/target,1)*360:0}deg,var(--ring-track) 0)`;
  renderEntries(record);
  renderMacros($('#macro-totals'),record.entries,nutrients);
@@ -590,6 +609,10 @@ const goTo=setupNavigation(page=>{
  if(page==='history')renderHistory();
  if(page==='plan')renderPlans();
 });
+$('#dashboard-add').onclick=()=>{
+ goTo('diary',true,'entry');
+ document.querySelector('#food-form input[name="name"]').focus({preventScroll:true});
+};
 const sync=setupSync({getState:()=>{
  if(unreadableStorage)throw Error('Yerel kayıtlar okunamadığı için eşitleme durdu.');
  return JSON.stringify(state);
