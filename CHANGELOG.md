@@ -1,5 +1,11 @@
 # Değişiklik günlüğü
 
+## 1.10.9
+
+- Bildirim izni ile Firebase bağlantı durumu ayrı doğrulanır; bağlantı hataları görünür ve yeniden denenebilir.
+- Telefon üzerinde yerel bildirim testi eklendi; uygulama açıkken test mesajı gösterilir.
+- Android sürüm kodu 23.
+
 ## 1.10.8
 
 - Arayüz krem, mürekkep ve bakır tonlarıyla yenilendi; özet, kartlar ve gezinme alanları yeniden biçimlendirildi.

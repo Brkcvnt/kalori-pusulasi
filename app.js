@@ -628,11 +628,20 @@ if(nativeUpdates?.updateNotificationStatus){
   toggle.textContent=status==='off'?'Güncelleme bildirimlerini aç':'Güncelleme bildirimlerini kapat';
   $('#update-notification-status').textContent={
    off:'Bildirimler kapalı.',
-   on:'Bildirimler açık.',
+   on:'Bildirim izni açık. Firebase aboneliği doğrulandı.',
+   connecting:'Bildirim servisine bağlanılıyor…',
+   'connection-error':'Bildirim servisine bağlanılamadı. İnternetini kontrol edip yeniden bağlan.',
    blocked:'Bildirimler Android ayarlarında engellenmiş.'
-  }[status];
+  }[status] || 'Bildirim bağlantısı kontrol ediliyor.';
+  const retry=document.getElementById('retry-update-notifications');
+  if(retry) retry.hidden=!['connecting','connection-error'].includes(status);
+  const test=document.getElementById('test-update-notification');
+  if(test) test.disabled=['off','blocked'].includes(status);
  }
  toggle.onclick=()=>nativeUpdates.setUpdateNotifications(nativeUpdates.updateNotificationStatus()==='off');
+ document.getElementById('retry-update-notifications').onclick=()=>nativeUpdates.setUpdateNotifications(true);
+ document.getElementById('test-update-notification').onclick=()=>nativeUpdates.testUpdateNotification?.();
+ setInterval(()=>{if(!document.hidden && section.open)updateNotificationSettings();},2000);
  window.addEventListener('kalori-update-notification-change',updateNotificationSettings);
  section.hidden=false;
  updateNotificationSettings();
