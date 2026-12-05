@@ -1,5 +1,10 @@
 # Değişiklik günlüğü
 
+## 1.10.10
+
+- Android bildirimlerinde pusula simgesi kullanılır.
+- Android sürüm kodu 24.
+
 ## 1.10.9
 
 - Bildirim izni ile Firebase bağlantı durumu ayrı doğrulanır; bağlantı hataları görünür ve yeniden denenebilir.
