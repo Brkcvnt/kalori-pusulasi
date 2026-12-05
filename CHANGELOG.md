@@ -1,5 +1,10 @@
 # Değişiklik günlüğü
 
+## 1.10.8
+
+- Arayüz krem, mürekkep ve bakır tonlarıyla yenilendi; özet, kartlar ve gezinme alanları yeniden biçimlendirildi.
+- Pusula amblemi ve uygulama simgeleri sadeleştirildi.
+- Android sürüm kodu 22.
 ## 1.10.7
 
 - Özet ekranı sadeleştirildi.
