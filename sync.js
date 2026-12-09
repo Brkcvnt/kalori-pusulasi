@@ -138,7 +138,7 @@ export function setupSync({getState,applyState}){
    const before=getState();
    const payload=JSON.parse(before);
    const hash=await digest(payload);
-   const hasData=Boolean(payload.profile||Object.keys(payload.days).length||Object.keys(payload.weights??{}).length||payload.collections?.length||payload.favorites?.length||payload.plans?.length);
+   const hasData=Boolean(payload.profile||Object.keys(payload.days).length||Object.keys(payload.weights??{}).length||Object.keys(payload.water??{}).length||payload.collections?.length||payload.favorites?.length||payload.plans?.length);
    const unchanged=pending&&(remote?.revision??0)===pending.revision&&hash===pending.localDigest;
    const action=decision&&unchanged?decision:syncDecision(connection.base,remote,hash,hasData);
    if(action==='choose'){

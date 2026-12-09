@@ -4,14 +4,15 @@ import {setupMealCapture} from './meal-capture.js?v=18';
 import {meals,nutrients,validateEntry,validateCollection,scaleEntries,macroTotals} from './diary.js?v=14';
 import {setupBarcodeScanner} from './barcode.js?v=7';
 import {extraNutrients,toBaseAmount,dateOffset,diaryCsv,datedMeal,withAmount} from './insights.js?v=14';
-import {setupSync} from './sync.js?v=19';
+import {setupSync} from './sync.js?v=20';
 import {setupReminder} from './reminder.js?v=7';
 import {setupNavigation} from './navigation.js?v=13';
 import {setupPlanner,validatePlans,validDate} from './planner.js?v=15';
 import {setupHistory,validateWeights,validWeight} from './history-view.js?v=19';
+import {validateWater,setupWaterReminder} from './water.js?v=1';
 const $=s=>document.querySelector(s), key='kalori-pusulasi-v1';
 let state={version:1,profile:null,days:{}}, timer, unreadableStorage=false;
-let reminderUpdate=()=>{},syncSchedule=()=>{};
+let reminderUpdate=()=>{},waterReminderUpdate=()=>{},syncSchedule=()=>{};
 function toast(text,undo){
  $('#toast-text').textContent=text;
  $('#toast').hidden=false;
@@ -30,6 +31,7 @@ function validate(s){
   v.entries.forEach(validateEntry);
  }
  if(s.weights!==undefined)validateWeights(s.weights);
+ if(s.water!==undefined)validateWater(s.water);
  if(s.collections!==undefined)validateCollection(s.collections);
  if(s.plans!==undefined)validatePlans(s.plans);
  for(const field of ['proteinGoal','carbsGoal','fatGoal']){
@@ -44,7 +46,7 @@ function validate(s){
 }
 function save({replaceUnreadable=false}={}){try{
  if(unreadableStorage&&!replaceUnreadable)throw Error('Yerel kayıtlar okunamadı.');
- localStorage.setItem(key,JSON.stringify(state));unreadableStorage=false;$('#save-status').textContent='✓ Bu tarayıcıya kaydedildi';reminderUpdate();syncSchedule();return true;}catch{$('#save-status').textContent='Kaydedilemedi · Yedek indir';toast('Cihaza kaydedilemedi. Kaybetmemek için yedeğini indir.');return false;}}
+ localStorage.setItem(key,JSON.stringify(state));unreadableStorage=false;$('#save-status').textContent='✓ Bu tarayıcıya kaydedildi';reminderUpdate();waterReminderUpdate();syncSchedule();return true;}catch{$('#save-status').textContent='Kaydedilemedi · Yedek indir';toast('Cihaza kaydedilemedi. Kaybetmemek için yedeğini indir.');return false;}}
 function goal(){return state.profile ? (+state.profile.custom||calculate(state.profile)):null;}
 $('#day').value=dateKey();$('#day').max=dateKey();
 function day(){return state.days[$('#day').value]||{target:goal(),entries:[]};}
@@ -511,6 +513,12 @@ function renderDashboardMeals(record){
 }
 function render(){
  const record=day(),sum=total(record.entries),target=record.target,diff=target===null?null:target-sum;
+ const todayRecord=state.days[dateKey()];
+ window.AndroidBackup?.updateWidget?.(dateKey(),total(todayRecord?.entries??[]),todayRecord?.target??goal()??-1);
+ const water=state.water?.[$('#day').value]??0;
+ $('#water-total').textContent=num(water)+' ml';
+ $('#water-date').textContent=$('#day').value===dateKey()?'Bugün içtiğin su':'Seçili günün su tüketimi';
+ if(document.activeElement!==$('#water-set-form').elements.amount)$('#water-set-form').elements.amount.value=water;
  $('#consumed').textContent=num(sum);$('#target').textContent=target===null?'—':num(target);$('#difference').textContent=diff===null?'—':num(Math.abs(diff));
  $('#difference-label').textContent=diff!==null&&diff<0?'Hedefin üzerinde':'Hedefe kalan';
  $('#difference-note').hidden=diff===null;
@@ -563,9 +571,25 @@ function applySyncedState(payload){
  fillProfile();
  updatePickedFood(picker.getSelected());
  reminderUpdate();
+ waterReminderUpdate();
  render();
 }
 reminderUpdate=setupReminder(()=>Boolean(state.days[dateKey()]?.entries.length),toast);
+waterReminderUpdate=setupWaterReminder(()=>Boolean(state.water?.[dateKey()]),toast);
+
+function setWater(amount){
+ const date=$('#day').value;
+ if(!validDate(date)||date>dateKey()||!Number.isInteger(amount)||amount<0||amount>20000){toast('Su miktarı 0 ile 20.000 ml arasında olmalı.');return;}
+ const before=state.water;
+ const next={...(before??{})};
+ if(amount===0)delete next[date];else next[date]=amount;
+ state.water=next;
+ if(!save()){state.water=before;return;}
+ render();
+}
+$('#water-glass').onclick=()=>setWater((state.water?.[$('#day').value]??0)+250);
+$('#water-bottle').onclick=()=>setWater((state.water?.[$('#day').value]??0)+500);
+$('#water-set-form').onsubmit=event=>{event.preventDefault();setWater(Number(event.currentTarget.elements.amount.value));};
 
 function recordPlannedEntries(date,entries){
  const record=state.days[date]??{target:goal(),entries:[]};

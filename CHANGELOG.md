@@ -1,5 +1,11 @@
 # Değişiklik günlüğü
 
+## 1.11.0
+
+- Günlük su takibi ve isteğe bağlı su hatırlatıcısı eklendi.
+- Android ana ekran bileşenine günlük kalori ve hedef bilgileri eklendi.
+- Android sürüm kodu 25.
+
 ## 1.10.10
 
 - Android bildirimlerinde pusula simgesi kullanılır.

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f5f1ea"><meta name="description" content="Günlük kalori ihtiyacını hesapla, öğünlerini kaydet ve dengeni takip et."><link rel="manifest" href="manifest.webmanifest?v=13"><link rel="icon" id="site-icon" href="icon.svg?v=12" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png?v=12"><script src="theme.js?v=13"></script><link rel="stylesheet" href="style.css?v=22"><title>Kalori Pusulası · Günlük dengeni bul</title></head>
+<html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f5f1ea"><meta name="description" content="Günlük kalori ihtiyacını hesapla, öğünlerini kaydet ve dengeni takip et."><link rel="manifest" href="manifest.webmanifest?v=13"><link rel="icon" id="site-icon" href="icon.svg?v=12" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png?v=12"><script src="theme.js?v=13"></script><link rel="stylesheet" href="style.css?v=23"><title>Kalori Pusulası · Günlük dengeni bul</title></head>
 <body><aside class="app-shell">
  <a class="brand" href="#dashboard"><svg class="brand-icon" width="42" height="42" viewBox="0 0 512 512" aria-hidden="true"><rect class="logo-tile" width="512" height="512" rx="148"/><circle class="logo-ring" cx="256" cy="256" r="174" stroke-width="18"/><path class="logo-secondary" d="M256 82a174 174 0 0 1 150 86" stroke-width="22"/><path class="logo-needle" d="M256 145 281 230 367 256 281 282 256 367 231 282 145 256 231 230Z"/><circle class="logo-center" cx="256" cy="256" r="16"/></svg> Kalori Pusulası</a>
  <div class="app-dock">
@@ -27,6 +27,11 @@
     </dl>
    </div>
    <a id="dashboard-goal" class="dashboard-link" href="#profile">Hedefini belirle</a>
+  </section>
+  <section class="card water-card" aria-labelledby="water-title">
+   <div class="dashboard-head"><div><h2 id="water-title">Su takibi</h2><p id="water-date" class="hint">Bugün içtiğin su</p></div><strong id="water-total" class="water-total" aria-live="polite">0 ml</strong></div>
+   <div class="compact-actions"><button id="water-glass" type="button" class="ghost">+ 1 bardak · 250 ml</button><button id="water-bottle" type="button" class="ghost">+ 1 şişe · 500 ml</button></div>
+   <form id="water-set-form" class="water-edit"><label>Toplamı düzenle (ml)<input name="amount" type="number" min="0" max="20000" step="1" inputmode="numeric" required></label><button class="ghost" type="submit">Kaydet</button></form>
   </section>
   <section class="card dashboard-meals" aria-labelledby="dashboard-meals-title">
    <div class="dashboard-head"><h2 id="dashboard-meals-title">Bugünün öğünleri</h2><a class="dashboard-link" href="#diary-records">Kayıtları aç</a></div>
@@ -214,6 +219,13 @@
   </div>
   <p id="sync-status" class="hint" role="status"></p>
  </details>
+ <details><summary>Su hatırlatıcısı</summary>
+  <p id="water-reminder-help" class="hint"></p>
+  <form id="water-reminder-form"><label>Hatırlatma saati<input name="time" type="time" value="15:00" required></label>
+   <div class="compact-actions"><button type="submit" class="primary">Hatırlatıcıyı aç</button><button id="water-reminder-off" type="button" class="ghost">Kapat</button></div>
+   <p id="water-reminder-status" class="hint" role="status"></p>
+  </form>
+ </details>
  <details><summary>Günlük kayıt hatırlatıcısı</summary>
   <p id="reminder-help" class="hint"></p>
   <form id="reminder-form">
@@ -250,4 +262,4 @@
  </form>
 
 </dialog>
-<script type="module" src="app.js?v=21"></script></body></html>
+<script type="module" src="app.js?v=22"></script></body></html>
