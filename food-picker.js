@@ -18,15 +18,15 @@ export function setupFoodPicker({form,onChange,onError,getQuickFoods}){
   searchTimer=setTimeout(searchLocal,150);
  }
  function clear(){selected=null;per100.value='';detail.replaceChildren();setAdding(false);onChange(selected);}
- async function choose(food){
+ async function choose(food,{quick=false}={}){
   if(food.per100===null)return;
   cancelSearch();closeResults();selected=food;input.value=food.name.slice(0,80);per100.value=food.per100;
   detail.replaceChildren();const strong=document.createElement('strong');strong.textContent=food.name;
   const p=document.createElement('p');p.textContent=(food.brand?food.brand+' · ':'')+food.per100.toLocaleString('tr-TR')+' kcal / 100 '+food.unit;
   const a=document.createElement('a');a.href=food.url;a.target='_blank';a.rel='noopener';a.textContent='Kaynak: '+food.source+' ↗';
   detail.append(strong,p,a);if(food.original&&food.original!==food.name){const s=document.createElement('small');s.textContent=food.original;detail.append(s);}
-  detail.hidden=false;results.replaceChildren();setStatus('Besin seçildi. Yediğin miktarı gir.');document.querySelector('#amount-label').textContent='Miktar ('+food.unit+')';setAdding(true);onChange(selected);
-  if(food.source==='Open Food Facts'&&navigator.onLine){
+  detail.hidden=false;results.replaceChildren();setStatus(quick?'Kayıtlı besin seçildi. Miktarı kontrol edip günlüğe ekle.':'Besin seçildi. Yediğin miktarı gir.');document.querySelector('#amount-label').textContent='Miktar ('+food.unit+')';setAdding(true);onChange(selected);
+  if(!quick&&food.source==='Open Food Facts'&&navigator.onLine){
    const id=revision;const refresh=new AbortController();controller=refresh;const timeout=setTimeout(()=>refresh.abort(),8000);
    setStatus('Ürünün güncel etiketi internetten kontrol ediliyor…');setAdding(false);
    try{const response=await fetch(searchUrl(food.code),{signal:refresh.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(!response.ok)throw Error();const live=responseFoods(await response.json())[0];if(id!==revision)return;
@@ -108,6 +108,7 @@ export function setupFoodPicker({form,onChange,onError,getQuickFoods}){
  });
  clear();
  return {
+  selectQuick(food){return choose(food,{quick:true});},
   findBarcode(code){
    cancelSearch();closeResults();clear();detail.hidden=true;input.value=code;
    const match=catalog.find(food=>food.code===code&&food.per100!==null);
