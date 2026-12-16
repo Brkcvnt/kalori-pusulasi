@@ -1,5 +1,5 @@
-import {calculate,total,calories,dateKey,entryCalories} from './core.js';
-import {setupFoodPicker} from './food-picker.js?v=15';
+import {calculate,total,calories,dateKey,entryCalories,writeRestoredBackup} from './core.js';
+import {setupFoodPicker} from './food-picker.js?v=16';
 import {setupMealCapture} from './meal-capture.js?v=18';
 import {meals,nutrients,validateEntry,validateCollection,scaleEntries,macroTotals} from './diary.js?v=14';
 import {setupBarcodeScanner} from './barcode.js?v=7';
@@ -10,7 +10,7 @@ import {setupNavigation} from './navigation.js?v=13';
 import {setupPlanner,validatePlans,validDate} from './planner.js?v=15';
 import {setupHistory,validateWeights,validWeight} from './history-view.js?v=19';
 import {validateWater,setupWaterReminder} from './water.js?v=1';
-const $=s=>document.querySelector(s), key='kalori-pusulasi-v1';
+const $=s=>document.querySelector(s), key='kalori-pusulasi-v1', recoveryKey=key+'-pre-restore';
 let state={version:1,profile:null,days:{}}, timer, unreadableStorage=false;
 let reminderUpdate=()=>{},waterReminderUpdate=()=>{},syncSchedule=()=>{};
 function toast(text,undo){
@@ -64,7 +64,7 @@ function sourceFood(entry,quickLabel){
   per100:entry.per100,unit:entry.unit||'g / ml',macros:entry.macros,extras:entry.extras,measures:entry.measures,
   source:prefix==='off'?'Open Food Facts':'USDA',
   url:prefix==='off'?'https://world.openfoodfacts.org/product/'+code:'https://fdc.nal.usda.gov/food-details/'+code+'/nutrients',
-  quickLabel};
+  quickLabel, previousAmount:quickLabel==='Son kullanılan'?entry.grams:undefined};
 }
 function quickFoods(){
  const items=new Map();
@@ -73,9 +73,17 @@ function quickFoods(){
   if(food&&!items.has(food.id))items.set(food.id,food);
  }
  for(const entry of state.favorites??[])add(entry,'★ Favori');
+ const favorites=new Set(items.keys());
  for(const date of Object.keys(state.days).sort().reverse()){
   const entries=state.days[date].entries;
-  for(let i=entries.length-1;i>=0&&items.size<Math.max(12,(state.favorites?.length??0)+6);i--)add(entries[i],'Son kullanılan');
+  for(let i=entries.length-1;i>=0&&items.size<Math.max(12,(state.favorites?.length??0)+6);i--){
+   const entry=entries[i];
+   if(favorites.has(entry.sourceId)){
+    const food=items.get(entry.sourceId);
+    if(food.previousAmount===undefined&&entry.unit===food.unit)food.previousAmount=entry.grams;
+   }
+   add(entry,'Son kullanılan');
+  }
   if(items.size>=Math.max(12,(state.favorites?.length??0)+6))break;
  }
  return [...items.values()];
@@ -104,6 +112,26 @@ function updatePickedFood(food){
  preview();
 }
 const picker=setupFoodPicker({form:ff,onChange:updatePickedFood,onError:toast,getQuickFoods:quickFoods});
+const quickList=$('#quick-foods');
+function renderQuickFoods(){
+ const foods=quickFoods().slice(0,6);
+ quickList.parentElement.hidden=!foods.length;
+ quickList.replaceChildren(...foods.map(food=>{
+  const button=document.createElement('button');
+  button.type='button';button.className='ghost';
+  const title=document.createElement('strong');title.textContent=food.name;
+  const detail=document.createElement('small');
+  detail.textContent=[food.brand,food.previousAmount===undefined?food.quickLabel:num(food.previousAmount)+' '+food.unit].filter(Boolean).join(' · ');
+  button.append(title,detail);
+  button.onclick=()=>{
+   picker.selectQuick(food);
+   measure.value='';
+   quantity.value=String(food.previousAmount??100);
+   updatePickedFood(food);
+  };
+  return button;
+ }));
+}
 ff.addEventListener('input',preview);
 measure.onchange=()=>{
  quantity.value=measure.value?'1':'100';
@@ -512,6 +540,7 @@ function renderDashboardMeals(record){
  $('#dashboard-empty').hidden=Boolean(rows.length);
 }
 function render(){
+ renderQuickFoods();
  const record=day(),sum=total(record.entries),target=record.target,diff=target===null?null:target-sum;
  const todayRecord=state.days[dateKey()];
  window.AndroidBackup?.updateWidget?.(dateKey(),total(todayRecord?.entries??[]),todayRecord?.target??goal()??-1);
@@ -553,7 +582,43 @@ csvForm.onsubmit=event=>{
  }catch(error){toast(error.message);}
 };
 $('#export').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kalori-pusulasi-'+dateKey()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-$('#import').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>5e6)throw Error('Yedek 5 MB’dan küçük olmalı.');const next=validate(JSON.parse(await file.text()));if(!confirm('Bu yedek mevcut profil ve günlük kayıtlarının yerini alacak. Önce mevcut yedeğini indirdiğinden emin ol. Devam edilsin mi?'))return;state=next;endRecipeEdit();fillProfile();updatePickedFood(picker.getSelected());const ok=save({replaceUnreadable:true});render();if(ok)toast('Yedek geri yüklendi.');}catch(err){toast('Yedek yüklenemedi: '+err.message);}finally{e.target.value='';}};
+const recoveryButton=$('#export-pre-restore');
+function refreshRecoveryControl(){
+ try{recoveryButton.hidden=localStorage.getItem(recoveryKey)===null;}catch{recoveryButton.hidden=true;}
+}
+refreshRecoveryControl();
+recoveryButton.onclick=()=>{
+ try{
+  const data=localStorage.getItem(recoveryKey);
+  if(data===null){refreshRecoveryControl();return;}
+  if(window.AndroidBackup?.exportJson){window.AndroidBackup.exportJson(data);return;}
+  const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+  const link=document.createElement('a');
+  link.href=url;link.download='kalori-pusulasi-geri-yukleme-oncesi-'+dateKey()+'.json';link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }catch{toast('Önceki kayıt kopyası indirilemedi.');}
+};
+$('#import').onchange=async e=>{
+ const input=e.currentTarget,file=input.files[0];
+ if(!file)return;
+ input.disabled=true;
+ try{
+  if(file.size>5e6)throw Error('Yedek 5 MB’dan küçük olmalı.');
+  const next=validate(JSON.parse(await file.text()));
+  if(!confirm('Bu dosya mevcut kayıtların yerini alacak. Önceki kayıtları bu cihazda bir kurtarma kopyası olarak saklayacağız. Devam edilsin mi?'))return;
+  if(recipeDraft.length||editDialog.open)throw Error('Önce açık düzenlemeyi kaydet veya kapat.');
+  try{
+   const previous=unreadableStorage?localStorage.getItem(key)??JSON.stringify(state):JSON.stringify(state);
+   writeRestoredBackup(localStorage,key,recoveryKey,previous,next);
+  }catch{throw Error('Depolamaya yazılamadı; mevcut kayıtlar değiştirilmedi.');}
+  state=next;unreadableStorage=false;
+  $('#save-status').textContent='✓ Bu tarayıcıya kaydedildi';
+  checkedEntries.clear();endRecipeEdit();fillProfile();resetFoodForm();
+  reminderUpdate();waterReminderUpdate();syncSchedule();render();
+  toast('Yedek geri yüklendi. Önceki kayıtların kopyası saklandı.');
+ }catch(err){toast('Yedek yüklenemedi: '+err.message);}
+ finally{input.disabled=false;input.value='';refreshRecoveryControl();}
+};
 let installEvent;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;$('#install').hidden=false;});$('#install').onclick=async()=>{await installEvent?.prompt();$('#install').hidden=true;};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 
@@ -635,7 +700,7 @@ const goTo=setupNavigation(page=>{
 });
 $('#dashboard-add').onclick=()=>{
  goTo('diary',true,'entry');
- document.querySelector('#food-form input[name="name"]').focus({preventScroll:true});
+ // Leave the touch keyboard closed until the user chooses to search.
 };
 const sync=setupSync({getState:()=>{
  if(unreadableStorage)throw Error('Yerel kayıtlar okunamadığı için eşitleme durdu.');

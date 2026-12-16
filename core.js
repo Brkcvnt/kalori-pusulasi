@@ -18,3 +18,9 @@ export function entryCalories(entry, amount=entry.grams) {
   return Math.round(entry.portionKcal * amount * 10) / 10;
 }
 export function dateKey(d=new Date()) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+
+// Preserve a recovery copy before changing the active diary. setItem fails atomically.
+export function writeRestoredBackup(storage,key,recoveryKey,previous,next){
+ storage.setItem(recoveryKey,previous);
+ storage.setItem(key,JSON.stringify(next));
+}

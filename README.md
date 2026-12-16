@@ -34,7 +34,7 @@ Android Chrome’da menüden **Uygulamayı yükle / Ana ekrana ekle**, iPhone Sa
 
 ## Veriler ve gizlilik
 
-Veriler varsayılan olarak cihazın `localStorage` alanında tutulur. Cihazlar arası eşitleme için bir Supabase hesabı bağlanabilir. JSON yedekleriyle kayıtları cihazlar arasında elle de taşıyabilirsin. Geri yükleme mevcut kayıtları değiştirir. Yedek profil ve besin bilgilerini içerir; güvenli sakla. Tarayıcı verilerini silmek, gizli mod veya depolama sınırı kayıtların kaybolmasına yol açabilir. Düzenli yedek al. Uygulama verileri GitHub’a yüklenmez; yalnızca kaynak kodu yayınlanır.
+Veriler varsayılan olarak cihazın `localStorage` alanında tutulur. Cihazlar arası eşitleme için bir Supabase hesabı bağlanabilir. JSON yedekleriyle kayıtları cihazlar arasında elle de taşıyabilirsin. Geri yükleme, mevcut kayıtların cihazda bir kopyasını sakladıktan sonra kayıtları değiştirir. Kopya saklanamazsa geri yükleme yapılmaz. En son kopyayı Geçmiş bölümünden indirebilirsin. Yedek profil ve besin bilgilerini içerir; güvenli sakla. Tarayıcı verilerini silmek, gizli mod veya depolama sınırı kayıtların kaybolmasına yol açabilir. Düzenli yedek al. Uygulama verileri GitHub’a yüklenmez; yalnızca kaynak kodu yayınlanır.
 
 ## Öğünler ve tarifler
 
